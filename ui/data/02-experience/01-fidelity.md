@@ -1,0 +1,11 @@
+## data
+- title: Full Stack Software Engineer
+- company: Fidelity Charitable
+- via: via DataForce
+- period: Apr 2025 — Present
+- where: Remote · Durham, NC
+- about: Grant-management platform that lets nonprofits track and distribute grant funding.
+- first: Cut the deploy cycle from 40 to 12 minutes with Docker images and Jenkins multi-stage pipelines to AWS ECS.
+- second: Brought grant search and review flows to WCAG 2.1 AA, verified by automated axe-core scans.
+- third: Built Angular 17 and NgRx donor dashboards over Spring Boot 3 APIs with N+1-safe Hibernate queries.
+- uses: Java, Spring Boot, Angular, NgRx, RxJS, AWS, Docker, Jenkins

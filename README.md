@@ -1,61 +1,84 @@
 # kaush4l.github.io
 
-A configuration-driven personal site (Next.js App Router, static export) with an
-**on-device, multimodal AI assistant** that runs entirely in the browser via
-WebGPU — no server, no API keys.
+Kaushal Kanakamedala's resume site. The site is three folders of Markdown.
+A Rust build checks them strictly: a mistake stops the build and names the
+file and line. The build then compiles them into one app drawn with
+[GPUI](https://www.gpui.rs). The same code runs as a native window and,
+compiled to WebAssembly, in the browser.
 
-## Principles
+**Live:** https://kaush4l.github.io/
 
-- **Content is data, not markup.** No section is hardcoded to HTML. Every entry
-  is a markdown file, and a section's identity/ordering/layout is encoded in the
-  folder structure and a per-folder `_section.md`. Adding, reordering, or
-  restyling a section is a content change — see [content/README.md](content/README.md).
-- **AI on-device.** The chat assistant loads a quantized
-  [Gemma-4 E2B](https://huggingface.co/onnx-community/gemma-4-E2B-it-ONNX)
-  (q4 / q4f16) ONNX model with [transformers.js](https://github.com/huggingface/transformers.js)
-  and runs it in a Web Worker on WebGPU (wasm fallback). It is multimodal:
-  type a question **or speak one** — audio is transcribed and answered by the
-  same model in a single pass.
+## The three folders
 
-## Develop (uses Bun)
+| Folder | Says | Example |
+|---|---|---|
+| `ui/layouts/` | **where** things go: `frame.md` sets the regions (header, start, content, end, footer); each other file is a page. Static words are written inline; `{data.<name>}` is a slot. | `home.md`: `- sections: {data}` |
+| `ui/components/` | **how** one record looks: its `## values`, then elements using them as `{value}` | `role-card.md` |
+| `ui/data/` | **what** is shown: one folder per place. `NN-` sets the order. `_section.md` names the component, title, lead and the section's view (band tone). One `.md` per record, also ordered by `NN-`. | `02-experience/01-fidelity.md` |
+
+Everything links by name. A folder `03-projects/` is the place `projects`.
+Its `_section.md` says `- shows: project-card`, and a layout reaches it with
+`- section: {data.projects}`. `- sections: {data}` shows every numbered
+folder, in order. To add a section, add a folder; to move one, renumber it.
+`- view: deep` puts a section in a band whose colours are the theme's own,
+remade (plain, paper, deep, accent); `- across: yes` lays its records out
+as tiles. Each layout file is a template over the same data (Story,
+Brief, Ask, Scenes); under a section line it may change the view, title, lead or
+component. See `docs/design/three-folders.md`, Sections and Templates.
+
+`themes/` holds colours and sizes only. `themes/default/theme.toml` (Slate)
+lists every token. Every other theme is a `theme.md` that gives five
+seeds per variation (`body`, `surface`, `text`, `quiet`, `accent`), and the
+build derives every other colour from them (`crates/core/src/seeds.rs`).
+
+`ui/elements/` is the element vocabulary (label, card, tag, ...). Its looks
+are named here, never styled on a page. The full reference is
+`docs/ui/reference.md`, written by the build. The design is in
+`docs/design/three-folders.md`.
+
+## See the folders as one picture
 
 ```bash
-bun install        # installs deps + copies onnxruntime-web assets to public/
-bun run dev        # http://localhost:3000  (next dev --webpack)
-bun run lint       # eslint
-bun run build      # static export to out/
+cargo run -p skeleton -- --tree
 ```
 
-> This project uses **Bun**, not npm. CI installs/builds with Bun too.
+This prints each page: its regions, its lines, and every slot with the
+data folder it reads and that folder's records in order.
 
-## On-device model
-
-At runtime the worker prefers model files served from `/models` and falls back
-to the Hugging Face Hub, caching into the browser (IndexedDB). To bundle the
-model for fully-offline serving:
+## Run it
 
 ```bash
-bun run models:download
+cargo run -p skeleton
 ```
 
-This downloads the Gemma-4 E2B q4 ONNX files (processor + decoder + audio/vision
-encoders) into `public/models/`. Note these are large (multi-GB) and are
-**git-ignored** — for GitHub Pages we rely on the Hub fallback + browser cache by
-default rather than committing the weights.
+```bash
+cargo run -p skeleton -- --check
+```
+
+`--check` lays out every page in every theme and variation at 1280, 1024,
+768, 600 and 375 px, and fails if any element leaves the window.
+
+```bash
+cargo test --workspace
+```
+
+## In a browser
+
+Needs [Trunk](https://trunkrs.dev), the `wasm32-unknown-unknown` target, and LLVM's `llvm-ar`.
+
+```bash
+trunk serve
+```
+
+Then open http://localhost:8095.
 
 ## Deploy
 
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds with Bun
-and publishes the static `out/` to the `master` branch (GitHub Pages).
+A push to `main` runs `.github/workflows/deploy.yml`. It runs
+`trunk build --release` and publishes `dist/` to the `master` branch, which
+GitHub Pages serves.
 
-## Architecture
+## Credits
 
-| Area | Where |
-|------|-------|
-| Content + section metadata | `content/**` (`_section.md` per folder) |
-| Content loader / section + nav resolution | `src/lib/content.ts` |
-| Dynamic page (maps over sections) | `src/app/page.tsx`, `src/components/Resume/SectionRenderer.tsx` |
-| On-device model worker (text + audio) | `src/workers/llm.worker.js` |
-| WebGPU/runtime config | `src/workers/transformersEnv.ts`, `src/lib/capability.ts` |
-| Chat UI + voice capture | `src/components/Chat/ChatWidget.tsx`, `src/hooks/useChatAI.ts`, `src/hooks/useAudioRecorder.ts` |
-| Theme + header-anchored theme switcher | `src/theme/ThemeProvider.tsx`, `src/components/Layout/Header.tsx` |
+- The Inter font, under the SIL Open Font License (`fonts/inter/OFL.txt`).
+- Built on [skeleton](https://github.com/kaush4l/skeleton).

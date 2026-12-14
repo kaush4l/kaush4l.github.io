@@ -1,3 +1,6 @@
+# Every push to main builds the site and publishes it: Trunk compiles the
+# app to WebAssembly into dist/, which becomes the `master` branch that
+# GitHub Pages serves (Settings > Pages > branch: master).
 name: Deploy to GitHub Pages
 
 on:
@@ -14,22 +17,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          bun-version: latest
+          targets: wasm32-unknown-unknown
 
-      - run: bun install
-      - run: bun run build
+      # SQLite is C, compiled to WebAssembly: clang compiles it and LLVM's
+      # ar packs it (.cargo/config.toml names llvm-ar).
+      - name: Install clang and llvm-ar
+        run: sudo apt-get update && sudo apt-get install -y clang llvm
 
-      - name: Create .nojekyll
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Trunk
         run: |
-          mkdir -p out
-          touch out/.nojekyll
+          curl -sL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /usr/local/bin
+
+      - run: trunk build --release
+
+      - run: touch dist/.nojekyll
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
+          publish_dir: ./dist
           publish_branch: master
           force_orphan: true

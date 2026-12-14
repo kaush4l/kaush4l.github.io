@@ -1,0 +1,11 @@
+## data
+- title: Full Stack Software Engineer
+- company: NC DHHS
+- via: via DataForce
+- period: Jan 2025 — Mar 2025
+- where: Raleigh, NC
+- about: Medicaid eligibility and benefits platform serving millions of North Carolina residents.
+- first: Shipped regulatory-compliance features on a three-month contract, ordered with agency product owners by citizen impact.
+- second: Extended IBM Cúram eligibility rules, case workflows and benefit calculations with custom Java and tuned SQL.
+- third: Wrote adapters between Cúram and COBOL batch systems, so migration went on without service disruption.
+- uses: Cúram, Java, WebSphere, SQL

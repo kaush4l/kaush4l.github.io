@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- The browser's page: Trunk builds the app into dist/ from it. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaushal Kanakamedala · Senior Software Engineer</title>
+  <meta name="description" content="Senior Software Engineer, 10 years: Java and Spring, Angular, Kafka at 10M+ events an hour, and applied AI that runs where the data already is. Durham, NC.">
+  <meta property="og:title" content="Kaushal Kanakamedala · Senior Software Engineer">
+  <meta property="og:description" content="10 years shipping Java and Angular systems, and lately AI that runs where the data already is.">
+  <meta property="og:type" content="profile">
+  <meta property="og:url" content="https://kaush4l.github.io/">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="data:,">
+  <!-- Slate's body colour in each variation, shown while the .wasm loads. -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #E9EDF1; color: #0F172A; }
+    @media (prefers-color-scheme: dark) { html, body { background: #06080B; color: #E6EAF0; } }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px;
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+    #loading h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+    #loading p { margin: 0; opacity: 0.65; }
+  </style>
+  <!-- Trunk compiles the crate's `skeleton` binary to .wasm and adds its loader. -->
+  <link data-trunk rel="rust" data-bin="skeleton">
+  <!-- Served beside the app as they are. -->
+  <link data-trunk rel="copy-file" href="static/Kaushal-Resume.pdf">
+  <link data-trunk rel="copy-file" href="static/apple-touch-icon.png">
+</head>
+<body>
+  <!-- Who this is, readable before the app has loaded, and without it. -->
+  <div id="loading">
+    <h1>Kaushal Kanakamedala</h1>
+    <p>Senior Software Engineer · Applied AI · Durham, NC</p>
+    <p><a href="Kaushal-Resume.pdf" style="color: inherit">Résumé (PDF)</a></p>
+  </div>
+  <!-- Trunk's loader says when the .wasm has loaded; then the app starts,
+       the words above go, and the page keeps what `skeleton.call` goes through. -->
+  <script type="module">
+    addEventListener("TrunkApplicationStarted", async () => {
+      window.skeleton = await window.wasmBindings.start();
+      // A link to one page (`?page=projects`) picks it as a click would,
+      // so it stays shown when the theme or variation changes.
+      const page = new URLSearchParams(location.search).get("page");
+      if (page) await window.skeleton.call("set_preferences", JSON.stringify({ page }));
+      document.getElementById("loading")?.remove();
+    });
+  </script>
+</body>
+</html>
